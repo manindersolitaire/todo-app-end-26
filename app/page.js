@@ -17,6 +17,26 @@ export default function Home() {
     const response =  await axios.get('/api')
     setTodoData(response.data.todos)
   }
+
+  const deleteTodo = async(id) => {
+    const response = await axios.delete('/api', {
+      params : {
+        mongoId : id
+      }
+    })
+    toast.success(response.data.msg)
+    fetchTodos()
+  }
+
+  const completeTodo =  async(id) => {
+    const response = await axios.put('/api', {}, {
+      params : {
+        mongoId : id
+      }
+    })
+    toast.success(response.data.msg)
+    fetchTodos()
+  }
   const onChangeHandler = (e) => {
     const name = e.target.name;
     const value = e.target.value;
@@ -33,6 +53,7 @@ export default function Home() {
         title: "",
         description: "",
       });
+      fetchTodos()
     } catch (error) {
       toast.error(error.message);
     }
@@ -97,7 +118,7 @@ export default function Home() {
           </thead>
           <tbody>
               {todoData.map((item, index)=>{
-                return <TodoItem key={index} title = {item.title} description = {item.description} id ={index+1} complete = {item.isCompleted}/>
+                return <TodoItem key={index} title = {item.title} description = {item.description} id ={index+1} complete = {item.isCompleted} deleteTodo = {deleteTodo} mongoId= {item._id} completeTodo= {completeTodo}/>
               })}
           </tbody>
         </table>
